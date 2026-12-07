@@ -24,7 +24,7 @@ button{background:var(--prune);color:#fff;border:0;border-radius:8px;padding:12p
 </style></head><body>
 <header><div class="in"><small>TMK Performances · Gestion des émotions · Module 5</small><h1>Mon test d'assertivité</h1><p>20 affirmations · 4 comportements · environ 5 minutes</p></div></header>
 <main>
-<div class="box consigne"><b>Consigne :</b> pour chaque affirmation, indiquez à quelle fréquence elle vous correspond, en pensant à votre quotidien professionnel. Répondez spontanément : il n'y a ni bonne ni mauvaise réponse.<br><b>Confidentialité :</b> vos réponses et vos résultats restent sur votre écran. Rien n'est enregistré ni transmis.</div>
+<div class="box consigne"><b>Consigne :</b> pour chaque affirmation, indiquez à quelle fréquence elle vous correspond, en pensant à votre quotidien professionnel. Répondez spontanément : il n'y a ni bonne ni mauvaise réponse.<br><b>Confidentialité :</b> vos réponses et vos résultats restent dans cet onglet de votre navigateur et disparaissent quand vous le fermez. Rien n'est transmis au centre de formation ni à votre formateur. Sur un ordinateur partagé, fermez l'onglet en partant.</div>
 <div id="quiz"></div><div id="result"></div>
 <p class="priv">TMK Performances - N° Siret : 49841924100027 - Code NAF : 8559A</p>
 </main>
@@ -37,12 +37,13 @@ const I=[["as","J'exprime mon désaccord calmement, en m'appuyant sur des faits.
 ["ma","Je flatte quelqu'un pour obtenir un service."],["ag","Je réponds sèchement quand je suis sous pression."],["as","Je demande clairement ce dont j'ai besoin."],["fu","Je repousse les conversations difficiles en espérant qu'elles se règlent seules."],
 ["ag","Je fais des reproches en généralisant : « tu fais toujours… »."],["fu","Je me tais en réunion, même quand je ne suis pas d'accord."],["ma","J'attribue une décision à quelqu'un d'autre pour ne pas avoir à l'assumer."],["as","J'accepte une critique justifiée sans me sentir attaqué."],
 ["fu","Je m'excuse alors que je n'ai rien fait de mal."],["ma","Je dis oui sur le moment, puis je fais à ma façon."],["as","Je reconnais simplement mes erreurs."],["ag","J'ai du mal à admettre que l'autre puisse avoir raison."]];
+const CLE="gestion_emotions_m5_test_assertivite";
 const S=["Jamais","Parfois","Souvent","Toujours"];const A={};
 const q=document.getElementById("quiz");
 I.forEach(([c,t],i)=>{const d=document.createElement("div");d.className="box item";d.innerHTML=`<p><span class="n">${i+1}.</span>${t}</p><div class="scale">${S.map((s,v)=>`<label><input type="radio" name="q${i}" value="${v}"><span>${s}</span></label>`).join("")}</div>`;q.appendChild(d)});
 const go=document.getElementById("go");
 q.addEventListener("change",e=>{A[e.target.name]=+e.target.value;const n=Object.keys(A).length;go.disabled=n<20;go.textContent=n<20?`Voir mes résultats (${n}/20)`:"Voir mes résultats"});
-go.onclick=()=>{const sc={as:0,fu:0,ma:0,ag:0};I.forEach(([c],i)=>{sc[c]+=A["q"+i]});
+function afficher(){const sc={as:0,fu:0,ma:0,ag:0};I.forEach(([c],i)=>{sc[c]+=A["q"+i]});
 const ord=Object.keys(C).sort((a,b)=>sc[b]-sc[a]);const v=ord.map(c=>sc[c]);
 let h='<div class="box res"><h3>Mes résultats</h3><p class="lvl">Chaque comportement est noté sur 15 (5 affirmations : Jamais 0, Parfois 1, Souvent 2, Toujours 3). Ces résultats sont un repère personnel, pas une évaluation.</p>';
 ord.forEach((c,k)=>{const p=Math.round(sc[c]/15*100);const r=k===0?'<span class="rank">Comportement naturel</span>':(k===1?'<span class="rank">Sous pression</span>':'');
@@ -50,6 +51,12 @@ h+=`<div style="margin-top:14px"><b>${C[c]}</b> — ${sc[c]}/15 ${r}<div class="
 let lect=`<b>Comment lire vos résultats :</b> votre score le plus élevé (<b>${C[ord[0]]}</b>) indique votre comportement naturel. Le deuxième (<b>${C[ord[1]]}</b>) indique le comportement qui s'active quand vous vous sentez menacé ou sous pression.`;
 if(v[0]===v[1]||v[1]===v[2])lect+=` Certains de vos scores sont égaux : votre comportement dépend alors de la situation ou de la personne en face.`;
 h+=`<div class="box note" style="margin-top:16px">${lect}</div>`;
-h+='<p style="margin-top:16px">Notez vos quatre scores, puis regardez la capsule « Me connaître pour pouvoir agir » pour les interpréter.</p><button onclick="location.reload()">Refaire le test</button></div>';
-document.getElementById("result").innerHTML=h;q.style.display="none";document.getElementById("bar").style.display="none";window.scrollTo(0,0)};
+h+='<p style="margin-top:16px">Notez vos quatre scores, puis regardez la capsule « Me connaître pour pouvoir agir » pour les interpréter. Vous pouvez aussi revenir sur cette étape pour revoir vos résultats.</p><button onclick="refaire()">Refaire le test</button></div>';
+document.getElementById("result").innerHTML=h;q.style.display="none";document.getElementById("bar").style.display="none";window.scrollTo(0,0)}
+/* Le résultat reste dans l'onglet du navigateur (sessionStorage) : le stagiaire le
+   retrouve en revenant sur l'étape, il disparaît à la fermeture de l'onglet. */
+go.onclick=()=>{try{sessionStorage.setItem(CLE,JSON.stringify(A))}catch(e){}afficher()};
+function refaire(){try{sessionStorage.removeItem(CLE)}catch(e){}location.reload()}
+try{const m=JSON.parse(sessionStorage.getItem(CLE)||"null");
+if(m&&I.every((x,i)=>Number.isInteger(m["q"+i]))){Object.assign(A,m);afficher()}}catch(e){}
 </script></body></html>
